@@ -1,0 +1,11 @@
+# Nao versionar evidencias de incidentes ou dados internos
+*.docx
+*.doc
+*.xlsx
+*.pdf
+*.log
+
+# Artefatos locais
+*.tmp
+Thumbs.db
+.DS_Store
