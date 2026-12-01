@@ -26,6 +26,22 @@ iwr https://github.com/kamilla3t/remove-virus-glitter/raw/main/Verify-NLCS.ps1 |
 > O script de remoção **eleva-se automaticamente**: se o PowerShell não for
 > administrador, aparecerá um prompt do UAC — clique em **Sim**.
 
+**Se `iwr` retornar erro de TLS ou de configuração do Internet Explorer**, use a
+forma equivalente (força TLS 1.2, exigido pelo GitHub em versões antigas do
+PowerShell 5.1):
+
+```powershell
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+iex (New-Object System.Net.WebClient).DownloadString('https://github.com/kamilla3t/remove-virus-glitter/raw/main/Remove-NLCS.ps1')
+```
+
+Para verificação:
+
+```powershell
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+iex (New-Object System.Net.WebClient).DownloadString('https://github.com/kamilla3t/remove-virus-glitter/raw/main/Verify-NLCS.ps1')
+```
+
 ---
 
 ## Uso local (baixando o repositório)

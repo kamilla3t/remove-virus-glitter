@@ -42,13 +42,34 @@ Write-Host ''
 if ($clean) { Write-Host 'RESULTADO: SISTEMA LIMPO' -ForegroundColor Green }
 else { Write-Host 'RESULTADO: RESIDUOS ENCONTRADOS - execute Remove-NLCS.ps1' -ForegroundColor Red }
 
-Write-Host "`n=== VARREDURA ADICIONAL (nlcs / eduiq / pbtmp) ===" -ForegroundColor Cyan
+# --------------------------------------------------------------------------
+# Varredura adicional de arquivos.
+# Usa dir /s /b (nativo) em vez de Get-ChildItem -Recurse, que e muito mais
+# lento em C:\Windows e C:\Users.
+#
+# Importante: varre APENAS as raizes onde o agente realmente se instala
+# (C:\Windows e C:\ProgramData). Incluir C:\Users gera falsos positivos com
+# documentos do usuario cujo nome contenha "nlcs" ou "pbtmp" (relatorios,
+# logs e proprios scripts deste repositorio).
+# --------------------------------------------------------------------------
+Write-Host "`n=== VARREDURA ADICIONAL (raizes do sistema: C:\Windows, C:\ProgramData) ===" -ForegroundColor Cyan
+
+$roots    = @('C:\Windows', 'C:\ProgramData')
+$patterns = @('nlcs*', 'pbtmp*', 'eduiq*')
+
 $hits = 0
-Get-ChildItem 'C:\Windows', 'C:\ProgramData', 'C:\Users' -Recurse -Force -Include '*nlcs*', '*pbtmp*', '*eduiq*' -File |
-    ForEach-Object {
-        $hits++
-        Write-Host "  ARQ: $($_.FullName)" -ForegroundColor Red
+foreach ($root in $roots) {
+    if (-not (Test-Path $root)) { continue }
+    foreach ($pat in $patterns) {
+        $found = cmd /c "dir `"$root\$pat`" /s /b /a-d 2>nul"
+        foreach ($line in $found) {
+            if ($line -and $line.Trim()) {
+                $hits++
+                Write-Host "  ARQ: $($line.Trim())" -ForegroundColor Red
+            }
+        }
     }
+}
 
 $regHits = Get-ChildItem 'HKLM:\SYSTEM\CurrentControlSet\Services', 'HKLM:\SOFTWARE', 'HKCU:\SOFTWARE' -Recurse |
     Where-Object { $_.PSChildName -match 'nlcs|eduiq' }
